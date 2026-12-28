@@ -1,0 +1,23 @@
+name: Feature request · 功能建议
+description: Suggest a feature or improvement · 提出新功能或改进建议
+title: '[feature] '
+body:
+- type: markdown
+  attributes:
+    value: Use simulated data. Remove credentials and logs. See SECURITY.md for private
+      reports. 请使用模拟数据，勿附凭据或原始日志。安全问题按 SECURITY.md 私下报告。
+- type: textarea
+  attributes:
+    label: Who needs this and why? · 使用者及需求
+  validations:
+    required: true
+- type: textarea
+  attributes:
+    label: Proposed behavior · 期望的操作流程
+  validations:
+    required: true
+- type: textarea
+  attributes:
+    label: How to verify success · 验收方式
+  validations:
+    required: true

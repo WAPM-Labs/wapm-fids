@@ -1,0 +1,17 @@
+/config/*
+!/config/config.example.php
+/storage/*
+!/storage/.gitkeep
+*.wfb
+.env
+*.log
+/dist/
+*.zip
+*.sql.gz
+*.bak
+*.pem
+*.key
+.env.*
+.DS_Store
+
+__pycache__/

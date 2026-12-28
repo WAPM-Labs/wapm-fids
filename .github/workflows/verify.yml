@@ -1,0 +1,39 @@
+name: FIDS checks
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    services:
+      db:
+        image: mariadb:11.8
+        env:
+          MARIADB_RANDOM_ROOT_PASSWORD: '1'
+          MARIADB_DATABASE: fids_ci
+          MARIADB_USER: fids_ci
+          MARIADB_PASSWORD: ephemeral-ci-only
+        ports:
+          - 3306/tcp
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=3s --health-timeout=5s --health-retries=30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Check tracked files and syntax
+        run: bash tools/check.sh
+      - name: Build and verify the release package
+        run: python3 tools/test_package.py
+      - name: Fresh Shared install and admin login
+        env:
+          CI_DB_PORT: ${{ job.services.db.ports[3306] }}
+          CI_DB_PASSWORD: ephemeral-ci-only
+        run: |
+          php -r 'foreach (["pdo_mysql","mbstring","dom","gd"] as $e) if (!extension_loaded($e)) exit(1);'
+          python3 tools/install_test.py

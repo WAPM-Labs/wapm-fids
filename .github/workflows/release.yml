@@ -1,0 +1,69 @@
+name: FIDS release
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: read
+concurrency: release-${{ github.ref }}
+jobs:
+  build:
+    uses: ./.github/workflows/build.yml
+  publish:
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: fids-shared
+          path: dist
+      - working-directory: dist
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          tag="$GITHUB_REF_NAME"
+          file="WAPM-FIDS-CE-$tag-Shared.zip"
+          extra=()
+          shopt -s nullglob
+          matches=(WAPM-FIDS-CE-"$tag"-from-v*-Upgrade.zip)
+          if [[ "$tag" == v0.9.0 ]]; then
+            test "${#matches[@]}" -eq 0
+            en="First public release. Fresh installations only."
+            zh="首个公开版本，仅供全新安装。"
+          else
+            test "${#matches[@]}" -eq 1
+            upgrade="${matches[0]}"
+            from="${upgrade#*-from-}"
+            from="${from%-Upgrade.zip}"
+            test -f "$upgrade"
+            extra+=("$upgrade")
+            en="From $from only: verify \`$upgrade\` against \`SHA256SUMS.txt\` and follow the [upgrade guide](https://github.com/$GH_REPO/blob/$tag/docs/UPGRADE.md)."
+            zh="仅 $from 用户可使用 \`$upgrade\`，请先核对 \`SHA256SUMS.txt\` 并阅读[升级指南](https://github.com/$GH_REPO/blob/$tag/docs/UPGRADE.md)。"
+          fi
+          test -f "$file"
+          sha256sum -c SHA256SUMS.txt
+          flags=()
+          if [[ "$tag" == *-* ]]; then flags+=(--prerelease --latest=false); fi
+          cat > notes.md <<EOF
+          ## English
+          $en
+
+          WAPM FIDS manages flight information displays for simulated airports. Use a separate test site and sample data only.
+
+          For a fresh installation download \`$file\` and verify it against \`SHA256SUMS.txt\`. Keep existing sites separate.
+
+          [Installation guide](https://github.com/$GH_REPO/blob/$tag/README.md) · [Test checklist](https://github.com/$GH_REPO/blob/$tag/docs/ACCEPTANCE.md)
+
+          ## 中文
+          $zh
+
+          WAPM FIDS 用于模拟机场航班信息显示。请在独立测试站使用模拟数据。
+
+          全新安装请下载 \`$file\`，并用 \`SHA256SUMS.txt\` 核对文件。请勿覆盖已有站点。
+
+          [中文安装说明](https://github.com/$GH_REPO/blob/$tag/README.zh-CN.md) · [验收清单](https://github.com/$GH_REPO/blob/$tag/docs/ACCEPTANCE.md)
+          EOF
+          gh release create "$tag" "$file" "${extra[@]}" SHA256SUMS.txt --verify-tag --notes "$(cat notes.md)" --generate-notes --title "WAPM FIDS Community Edition $tag" "${flags[@]}"

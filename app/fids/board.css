@@ -1,0 +1,536 @@
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden}
+body{background:#071526;color:#f5f8fc;font:500 clamp(14px,min(2vw,3.8vh),44px)/1.2 Arial,"Helvetica Neue","Noto Sans CJK SC",sans-serif;font-variant-numeric:tabular-nums}
+#board{height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden;--bg:#081a30;--panel:#102c4a;--panel2:#173650;--muted:#c0cfe0;--line:#35506a;--mark:#ffcf24;--mark-ink:#09182a;--accent:#dce7f1;--pad:3vw;background:var(--bg)}
+#board.black{--bg:#090e15;--panel:#1a2530;--panel2:#202c37;--line:#43505e;--muted:#c0ccd8;background:var(--bg)}
+[data-board-surface]{display:contents}
+h1,h2,p{margin:0}small{display:block;color:var(--muted);font-size:.64em;font-weight:500;line-height:1.28}
+em{font-style:normal;color:var(--mark)}
+header{height:12vh;flex:none;display:flex;align-items:center;gap:2vw;padding:0 var(--pad) 0 0;background:#0a1e35;border-bottom:1px solid var(--line);}
+.black header{background:#111b26}
+.place-code{height:100%;min-width:12vw;max-width:37vw;padding:0 2.3vw;display:grid;place-items:center;background:var(--mark);color:var(--mark-ink);border-inline-end:1px solid #ffffff36}
+.place-code b{font-size:clamp(20px,min(5.2vw,9vh),126px);font-weight:700;letter-spacing:-.045em;line-height:1.08;overflow-wrap:anywhere;max-width:100%;max-height:100%}
+.header-info{display:grid;gap:.45vh;min-width:0;align-content:center}
+.header-info strong{font-size:clamp(16px,min(3vw,5.1vh),70px);font-weight:700;line-height:1.11;overflow-wrap:anywhere}
+.header-info span{font-size:clamp(10px,min(1.3vw,2.4vh),32px);letter-spacing:.08em;color:var(--muted)}
+header time{font-size:clamp(13px,min(2.15vw,4vh),48px);margin-left:auto;color:#eef6ff;font-weight:700;white-space:pre;flex:none}
+header em{font-size:clamp(10px,min(1.4vw,2.5vh),30px);max-width:22vw;line-height:1.2}
+/* Stable, white-backed airline artwork. It never stretches or crops. */
+.flight-identity{display:flex;align-items:center;gap:.6em;min-width:0;min-height:0;max-height:100%;width:100%}
+.flight-identity>img,.flight-identity>.air{width:5.7vw;height:4.7vh;flex:none;object-fit:contain;background:#fff;color:#0b2947;padding:.2em;border-radius:0;display:block}
+.flight-identity>.air{display:grid;place-items:center;font-size:.7em;font-weight:700}
+.identity-detail{display:grid;align-content:center;min-width:0;line-height:1.15;flex:1}
+.flight-number{font-size:1.12em;white-space:nowrap;letter-spacing:.015em;line-height:1.15;display:block}
+.identity-detail>span,.identity-detail>small{font-size:.58em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+.identity-detail>small{font-size:.45em;color:var(--muted)}
+.time{display:inline-flex;flex-direction:column;justify-content:center;line-height:1.06;font-weight:700;min-width:0}
+.time small{font-size:.57em;color:var(--mark);font-weight:700}
+.time s{text-decoration-thickness:.075em;text-decoration-color:currentColor}
+.time-delayed s{color:#b4c8dd;font-size:.73em}.time-delayed small{color:#ffdc76;font-size:.9em}
+.time-cancelled s{color:#ff8f93}
+.status{color:#eaf3ff;font-weight:700;line-height:1.12;overflow-wrap:anywhere}
+.status em{display:block;font-size:.7em;color:#ffdc76}
+.boarding,.active,.arrived,.baggage{color:#76eac0}.soon,.gate_open,.check_open,.en_route{color:#8edcff}.cancelled,.diverted{color:#ff9799}.delayed,.final_call,.paused{color:#ffda79}.closed,.departed,.done{color:#b0c1d5}
+/* Gate: airline identity, destination/time, boarding state, next flight. */
+.hero{flex:1;min-height:0;display:flex;flex-direction:column;gap:1.5vh;padding:2.4vh var(--pad);overflow:hidden}
+.brand{height:13vh;flex:none;padding:1vh 1.5vw;background:#10273d;border:1px solid var(--line);border-radius:0}
+.brand .flight-identity{height:100%;gap:2vw}
+.brand .flight-identity>img,.brand .flight-identity>.air{width:17vw;height:100%;max-height:11vh;padding:1vh 1vw;border-radius:0}
+.brand .flight-identity>.air{font-size:clamp(24px,4vw,85px)}
+.brand .identity-detail{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);grid-template-rows:auto auto;column-gap:2vw;align-items:center}
+.brand .flight-number{grid-column:2;grid-row:1/3;font-size:clamp(30px,min(5.3vw,9.5vh),126px);text-align:right}
+.brand .identity-detail>span{grid-column:1;grid-row:1;font-size:clamp(13px,min(2.3vw,4.2vh),55px);font-weight:700;white-space:normal;overflow-wrap:anywhere}
+.brand .identity-detail .operated{grid-column:1;grid-row:2;font-size:clamp(10px,min(1.25vw,2.3vh),32px)}
+.brand .legacy-codeshare{grid-column:1;grid-row:3}
+.hero-feature{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.35fr);align-items:center;gap:2.4vw;background:var(--panel);border:1px solid var(--line);border-radius:0;padding:2.2vh 2.4vw}
+.destination{min-width:0;min-height:0;max-height:100%;display:flex;flex-direction:column;justify-content:center;gap:1vh}
+.destination h1{font-size:clamp(23px,min(8.7vw,15vh),180px);letter-spacing:-.028em;font-weight:700;line-height:1.07;overflow-wrap:anywhere}
+.destination .city-code{font-size:clamp(15px,min(2.1vw,3.8vh),48px);letter-spacing:.14em;color:var(--accent);font-weight:700}
+.departure-time{min-width:0;max-height:100%;display:flex;flex-direction:column;align-items:flex-end;text-align:right;gap:1vh;border-inline-start:1px solid var(--line);padding-left:2vw}
+.departure-time>small{font-size:clamp(12px,min(1.6vw,2.7vh),38px);text-align:right}
+.departure-time .time{font-size:clamp(25px,min(5.9vw,10.8vh),135px);white-space:normal;overflow-wrap:anywhere}
+.gate-status{display:flex;align-items:center;justify-content:space-between;gap:2vw;background:#0c2338;border:1px solid var(--line);border-inline-start:.55vw solid var(--mark);border-radius:0;padding:1.5vh 2vw;min-height:10vh;flex:none}
+.gate-status:has(.boarding,.active,.arrived){border-inline-start-color:#76eac0}.gate-status:has(.cancelled,.diverted){border-inline-start-color:#ff9799}.gate-status:has(.delayed,.final_call){border-inline-start-color:#ffda79}
+.gate-status .status{font-size:clamp(19px,min(4.5vw,7.2vh),104px);max-width:72%;max-height:100%;min-width:0}
+.boarding-time{font-size:clamp(12px,min(1.7vw,3vh),39px);color:var(--muted);text-align:right;display:flex;flex-direction:column;gap:.25em;flex:none}
+.boarding-time b{font-size:1.47em;color:#f5f8fc}
+.groups{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:1vw;flex:none}
+.groups div{min-width:0;overflow-wrap:anywhere;border:1px solid var(--line);border-radius:0;background:#142b41;border-inline-start:.35vw solid currentColor;padding:.8vh 1.3vw;font-size:clamp(14px,min(2.2vw,3.8vh),50px);font-weight:700;line-height:1.1}
+.groups .active{background:#133d39}.groups small{margin-top:.22em}
+.hint{color:#c6e1f4;font-size:clamp(12px,min(1.7vw,2.9vh),37px);line-height:1.18;max-height:7vh;overflow:hidden;overflow-wrap:anywhere}
+.next{display:flex;align-items:center;gap:1.8vw;margin:0 var(--pad) 1.5vh;padding:.8vh 1.4vw;border-top:1px solid var(--line);min-height:5vh;max-height:9vh;flex:none;font-size:clamp(11px,min(1.45vw,2.5vh),34px);overflow:hidden}
+.next>small{font-size:.8em;color:var(--accent);white-space:nowrap}.next-flight{display:flex;align-items:center;gap:.65em;min-width:0;overflow:hidden;flex:1;line-height:1.2}.next .time{flex:none}.next .time small{font-size:.72em}
+/* Information boards: consistent rows and column widths; distinct arrival/claim accents. */
+.list{flex:1;min-height:0;margin:2.1vh var(--pad);display:grid;overflow:hidden;border:1px solid var(--line);border-radius:0;background:var(--panel)}
+.list section{min-width:0;min-height:0;display:grid;grid-template-rows:.65fr repeat(7,minmax(0,1fr));align-content:start}
+.row{display:grid;grid-template-columns:minmax(0, .8fr) minmax(0,1.33fr) minmax(0,1.4fr) minmax(0,.7fr) minmax(0,1fr);align-items:center;gap:1vw;padding:.45vh 1.3vw;border-bottom:1px solid var(--line);min-height:0;font-size:clamp(12px,min(2vw,3.6vh),46px)}
+.row:not(.heading):nth-child(odd){background:#0d243a}.black .row:not(.heading):nth-child(odd){background:#111b26}
+.row>*{min-width:0;max-height:100%;overflow:hidden;overflow-wrap:anywhere;line-height:1.12}
+.row>span:not(.time):not(.directory-status){font-weight:700}
+.row>b{font-weight:700;color:var(--mark);text-align:left}.row>b small{font-size:.6em;color:var(--muted)}
+.row .time{font-size:1.08em}.row .time small{font-size:.61em}.row .time-delayed small{font-size:.85em}
+.row .status{font-size:.87em}
+.heading{font-size:clamp(11px,min(1.35vw,2.5vh),32px);background:#193952;color:#d7e8f7;font-weight:700;border-bottom:2px solid var(--mark)}
+.black .heading{background:#293847}
+.mode-claim .row{grid-template-columns:minmax(0,.84fr) minmax(0,1.38fr) minmax(0,1.34fr) minmax(0,.6fr) minmax(0,1fr)}
+.mode-claim .row>b{color:#8debd0;font-size:1.2em}
+.directory .row{grid-template-columns:minmax(0,.7fr) minmax(0,1.35fr) minmax(0,1.12fr) minmax(0,1.05fr) minmax(0,1.1fr)}
+.directory-status{display:grid;gap:.2em}.directory-status .status{font-size:.65em;color:var(--muted)}.directory-status .status.cancelled{color:#ff9799}
+.split{grid-template-columns:1fr 1fr}.split section{grid-template-rows:.65fr repeat(5,minmax(0,1fr))}.split section+section{border-inline-start:2px solid var(--line)}
+.split .row{font-size:clamp(11px,min(1.27vw,2.9vh),32px);gap:.6vw;padding:.6vh .8vw}.split .heading{font-size:clamp(10px,min(1vw,2.1vh),25px)}.split .flight-identity>img,.split .flight-identity>.air{width:3.6vw;height:3.8vh}
+/* Check-in: airline and service take precedence over supplemental flight list. */
+.counter-board{flex:1;min-height:0;display:flex;flex-direction:column;gap:1.6vh;padding:2.5vh var(--pad);overflow:hidden;--service:#a8dbff}
+.service-first{--service:#ffe1a0}.service-business{--service:#cdd5ff}.service-premium{--service:#f6aff6}.service-economy{--service:#9adefd}.service-priority{--service:#ffd39e}.service-bag_drop{--service:#97efd0}.service-assistance{--service:#b4e8fb}.service-self_service,.service-transfer{--service:#bdeeb7}
+.counter-brand{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,.83fr) minmax(0,1.55fr);align-items:center;gap:4vw;padding:2.5vh 3vw;background:var(--panel);border:1px solid var(--line);border-inline-start:.55vw solid var(--service);border-radius:0;}
+.black .counter-brand{background:var(--panel)}
+.counter-brand:has(>div:only-child){grid-template-columns:1fr}.counter-logo{position:relative;width:100%;height:clamp(55px,27vh,360px);min-height:0;background:#fff;border-radius:0;overflow:hidden;}
+.counter-logo img,.counter-logo>.air{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;padding:clamp(6px,1.6vw,34px);display:block}.counter-logo>.air{display:grid;place-items:center;color:#142d46;font-size:clamp(28px,min(7.5vw,12vh),160px);font-weight:700}
+.counter-service{min-width:0;min-height:0;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:1.4vh}
+.counter-airline{color:#e1edf7;font-size:clamp(14px,min(2.5vw,4.2vh),62px);overflow-wrap:anywhere;line-height:1.15}
+.counter-service h1{font-size:clamp(24px,min(6.7vw,11.5vh),150px);font-weight:700;color:var(--service);letter-spacing:-.035em;line-height:1.12;max-width:100%;overflow-wrap:anywhere}
+.counter-state{display:inline-flex;align-items:center;gap:.55em;max-width:100%;padding:.4em .8em;border:1px solid currentColor;border-radius:0;background:#0b2338;font-size:clamp(13px,min(1.85vw,3.4vh),46px);line-height:1.1}.counter-state i{width:.55em;height:.55em;border-radius:0;background:currentColor;flex:none}
+.state-open{color:#80efc6}.state-paused{color:#ffd37a}.state-preparing{color:#a7d6fe}.state-closed{color:#c3cee0}
+.counter-flight-panel{flex:none;border:1px solid var(--line);background:#0d2439;border-radius:0;padding:0 1.7vw;overflow:hidden}
+.counter-flights{margin:0;padding:0;list-style:none}
+.counter-flight{display:grid;grid-template-columns:minmax(0,1.14fr) minmax(0,1.35fr) minmax(0,.6fr);align-items:center;gap:1.4vw;min-height:7.4vh;padding:.55vh 0;border-bottom:1px solid var(--line);font-size:clamp(12px,min(1.8vw,3.1vh),44px);line-height:1.13}
+.counter-flight:last-child{border-bottom:0}.counter-flight .flight-identity{font-size:.85em}.counter-flight .flight-identity>img,.counter-flight .air{max-height:4.6vh}.counter-flight>span{overflow-wrap:anywhere;min-width:0}.counter-flight .time{text-align:right;font-size:1.3em}
+.counter-board.has-flights .counter-logo{height:19vh}.counter-board.has-flights h1{font-size:clamp(22px,min(5.6vw,9vh),118px)}
+.counter-board.has-flights:has(.counter-flight:nth-child(3)) .counter-logo{height:13vh}.counter-board.has-flights:has(.counter-flight:nth-child(3)) .counter-brand{padding-block:1.3vh}.counter-board.has-flights:has(.counter-flight:nth-child(3)) h1{font-size:clamp(20px,min(4.7vw,7.4vh),96px)}.counter-board.has-flights:has(.counter-flight:nth-child(3)) .counter-service{gap:.65vh}
+/* Dedicated announcements: center-stage reading, never a footer ticker. */
+.announcement-shell{flex:1;min-height:0;display:grid;place-items:center;padding:2.5vh var(--pad);overflow:hidden}
+.announcement-card{width:100%;height:100%;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2.2vh;padding:2vh 2vw;background:var(--panel);border:1px solid var(--line);border-top:5px solid var(--mark);border-radius:0;text-align:center;overflow:hidden}
+.announcement-top{display:flex;flex-direction:column;align-items:center;gap:.6vh;max-height:15vh;min-width:0;overflow:hidden;max-width:92%}.announcement-top:empty{display:none}
+.announcement-top h2{color:#d4e6f4;font-size:clamp(13px,min(2.3vw,4.2vh),58px);line-height:1.15;font-weight:700;overflow-wrap:anywhere;max-height:10vh;overflow:hidden}
+.priority-marker{padding:.32em .8em;border-radius:0;background:#ffdc76;color:#14263a;font-size:clamp(12px,min(1.5vw,2.7vh),35px)}.urgent .announcement-card{border:3px solid #ffdc76}
+.announcement-copy{width:82vw;max-width:82vw;flex:none;white-space:pre-wrap;overflow-wrap:anywhere;word-break:normal;font-size:clamp(17px,min(4.15vw,7vh),100px);font-weight:500;line-height:1.28;text-wrap:pretty;color:#f7fbff}
+.announcement-probe{position:fixed;inset:0 auto auto 0;visibility:hidden;pointer-events:none;height:auto;max-height:none;z-index:-1}
+.announcement-pages{color:var(--muted);font-size:clamp(11px,min(1.4vw,2.5vh),29px);font-weight:500;letter-spacing:.1em}
+.with-poster .announcement-card{gap:1vh;padding:1vh 1vw;background:#0b1c2d}
+.poster-image{display:block;flex:1;min-width:0;min-height:0;width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain;background:transparent}
+.notice-slide{flex:1;min-height:0;margin:2vh var(--pad);border:1px solid var(--line);border-radius:0;display:flex;align-items:center;justify-content:center;padding:1.5vh 2vw;text-align:center;background:var(--panel);overflow:hidden}
+.poster-slide{flex-direction:column;gap:1vh;background:#0a1a2c}.poster-slide p{max-height:16vh;overflow:hidden;overflow-wrap:anywhere;font-size:clamp(12px,min(2vw,3.7vh),48px)}
+.text-slide{font-size:clamp(18px,min(5.5vw,9vh),120px);line-height:1.3}
+.text-slide span{max-height:100%;max-width:100%;overflow-wrap:anywhere;overflow:hidden}
+/* Empty/standby screen, deliberately minimal. */
+.standby{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2vh;text-align:center;padding:3vh 8vw}
+.standby h1{font-size:clamp(22px,min(5.5vw,8vh),100px);line-height:1.12;overflow-wrap:anywhere}.standby small{font-size:clamp(12px,min(1.8vw,3vh),36px);letter-spacing:.08em}
+/* Notice lanes are independent of flight language and below the main content. */
+footer{flex:none;background:#0b233b;border-top:1px solid var(--line);padding:.5vh var(--pad);min-height:5vh;display:flex;align-items:center;gap:1.5vw;overflow:hidden}
+footer[hidden]{display:none}footer [data-notice-lanes]{flex:1;min-width:0;display:grid;gap:.25vh;overflow:hidden}
+footer [data-notice-lanes]:empty{display:none}footer [data-board-stamp]{font-size:clamp(10px,min(1.1vw,2vh),24px);white-space:nowrap;margin-left:auto;flex:none}
+footer.alert{background:#ffdc76;color:#14263a;border-top-color:#ffe7a0}footer.alert small{color:inherit}
+.ticker-lane{height:4vh;display:flex;align-items:center;min-width:0;overflow:hidden;white-space:nowrap;font-size:clamp(12px,min(1.8vw,3.3vh),41px);font-weight:700;line-height:1.1}
+.ticker-lane>span{display:inline-block;flex:none;white-space:nowrap;will-change:transform}.ticker-static>span{max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.mode-announcement footer [data-notice-lanes]{display:none!important}
+#connection:not(:empty){position:fixed;inset:auto 0 5vh;background:#ffce60;color:#142638;text-align:center;padding:1vh 2vw;font-size:clamp(14px,min(2.3vw,4vh),45px);z-index:5}
+#connection a{color:inherit;text-decoration:underline}
+/* Portrait layouts optimize reading rather than shrinking landscape composition. */
+.tall{--pad:4vw!important}.tall header{height:9vh;gap:2.8vw}.tall .place-code{min-width:19vw;max-width:42vw;padding:0 2vw}.tall .place-code b{font-size:clamp(18px,7vw,90px)}.tall .header-info strong{font-size:clamp(14px,4.4vw,62px)}.tall .header-info span{font-size:clamp(10px,2.55vw,28px)}.tall header time{font-size:clamp(12px,3.4vw,42px)}.tall header em{font-size:clamp(10px,2.5vw,28px)}
+.tall .hero{padding-block:1.8vh;gap:1.6vh}.tall .brand{height:12vh;padding:1vh 2.5vw;border-radius:0}.tall .brand .flight-identity{gap:3vw}.tall .brand .flight-identity>img,.tall .brand .flight-identity>.air{width:30vw;height:7vh}.tall .brand .identity-detail{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto}.tall .brand .flight-number{grid-column:1;grid-row:1;text-align:left;font-size:clamp(22px,6vw,80px)}.tall .brand .identity-detail>span{grid-column:1;grid-row:2;font-size:clamp(12px,3.6vw,45px)}.tall .brand .identity-detail .operated{grid-column:1;grid-row:3;font-size:clamp(10px,2.5vw,28px)}.tall .brand .legacy-codeshare{grid-row:4}
+.tall .hero-feature{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;gap:1.5vh;padding:2vh 5vw;border-radius:0}.tall .destination{gap:.6vh}.tall .destination h1{font-size:clamp(24px,11vw,150px)}.tall .destination .city-code{font-size:clamp(14px,4vw,46px)}.tall .departure-time{align-items:flex-start;text-align:left;border-inline-start:0;border-top:1px solid var(--line);padding:1.5vh 0 0}.tall .departure-time>small{font-size:clamp(11px,3.4vw,36px)}.tall .departure-time .time{font-size:clamp(25px,9vw,115px)}
+.tall .gate-status{border-radius:0;padding:1.5vh 3vw;min-height:9vh}.tall .gate-status .status{font-size:clamp(18px,6.3vw,80px)}.tall .boarding-time{font-size:clamp(11px,3vw,36px)}
+.tall .groups{grid-auto-flow:row;grid-template-columns:1fr 1fr;gap:1vw}.tall .groups div{padding:1vh 2vw;font-size:clamp(13px,3.8vw,48px);border-radius:0}.tall .hint,.tall .next{font-size:clamp(12px,3.2vw,38px)}.tall .next-flight:nth-of-type(n+2){display:none}
+.tall .list{margin:1.5vh var(--pad);border-radius:0}.tall .list section{grid-template-rows:.68fr repeat(10,minmax(0,1fr))}.tall .row{font-size:clamp(11px,3.15vw,41px);gap:1vw;padding:.4vh 1.5vw}.tall .heading{font-size:clamp(9px,2.45vw,29px)}.tall .flight-identity{gap:.3em;flex-wrap:wrap}.tall .flight-identity>img,.tall .flight-identity>.air{width:10vw;height:2.9vh}.tall .identity-detail{flex-basis:100%}.tall .identity-detail>span{font-size:.64em}.tall .identity-detail>small{font-size:.52em}.tall .counter-flight .flight-identity{flex-wrap:nowrap}.tall .counter-flight .identity-detail{flex-basis:0}
+.tall .counter-board{padding:2vh var(--pad);gap:1.6vh}.tall .counter-brand{grid-template-columns:minmax(0,1fr);gap:1.8vh;align-content:center;padding:2vh 5vw;border-radius:0}.tall .counter-logo{height:20vh;border-radius:0}.tall .counter-service h1{font-size:clamp(26px,9.6vw,120px)}.tall .counter-airline{font-size:clamp(15px,4.7vw,58px)}.tall .counter-state{font-size:clamp(13px,4vw,49px)}
+.tall .counter-board.has-flights .counter-logo{height:13vh}.tall .counter-board.has-flights h1{font-size:clamp(24px,8.4vw,98px)}.tall .counter-board.has-flights:has(.counter-flight:nth-child(3)) .counter-logo{height:9vh}.tall .counter-board.has-flights:has(.counter-flight:nth-child(3)) h1{font-size:clamp(20px,7vw,80px)}
+.tall .counter-flight-panel{padding:0 2.4vw;border-radius:0}.tall .counter-flight{font-size:clamp(12px,3.7vw,45px);grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(0,.6fr);gap:2vw;min-height:7vh}.tall .counter-flight .flight-identity>img,.tall .counter-flight .air{max-height:3.8vh}
+.tall .announcement-card{border-radius:0;gap:2.5vh}.tall .announcement-copy{font-size:clamp(18px,6.5vw,100px)}.tall .announcement-top h2{font-size:clamp(14px,4.9vw,56px)}.tall .text-slide{font-size:7vw}.tall footer [data-board-stamp]{font-size:clamp(9px,2.4vw,24px)}.tall .ticker-lane{font-size:clamp(12px,3.9vw,42px);height:3.6vh}
+@media(max-width:480px){footer:has(.ticker-lane) [data-board-stamp]{display:none}.row .operated,.counter-flight .operated{display:none}.tall .row .identity-detail>span{overflow:hidden;text-overflow:ellipsis}.tall .row{gap:.7vw}}
+@media(max-height:430px) and (orientation:landscape){.hero{gap:1vh;padding-block:1.3vh}.gate-status{padding-block:.8vh}.counter-board{gap:1vh;padding-block:1.7vh}.counter-brand{padding-block:1vh}.counter-service{gap:.6vh}.counter-flight{min-height:6.7vh;padding:.2vh 0}.counter-state{padding:.2em .5em}.counter-board.has-flights:has(.counter-flight:nth-child(3)) .counter-logo{height:10vh}.counter-board.has-flights:has(.counter-flight:nth-child(3)) h1{font-size:clamp(16px,5vh,28px)}}
+/* Give the font's descenders and multilingual glyph metrics sufficient line box space. */
+.counter-service h1{line-height:1.22}.destination h1{line-height:1.16}
+
+
+/* Terminal signage: flush, squared information bands; no decorative cards or gradients. */
+#board{background:var(--bg)}
+header{height:12vh;background:#113764;border-bottom:0;padding-right:3vw;gap:2.6vw}
+.black header{background:#202b38}
+.place-code{min-width:12vw;max-width:37vw;border:none;background:#ffcf24;color:#101a24}
+.place-code b{letter-spacing:-.03em}
+.header-info strong{font-weight:700;letter-spacing:0}
+.header-info span{letter-spacing:0;color:#e5edf6}
+header time{font-weight:500}
+header:not(.resource-header) .place-code{background:transparent;color:#fff;min-width:0;max-width:22vw;padding:0 0 0 3vw}
+header:not(.resource-header) .place-code b{font-size:clamp(15px,min(2.6vw,4.7vh),65px);font-weight:700;letter-spacing:0}
+header:not(.resource-header) .header-info{border-left:1px solid #72879e;padding-left:2vw}
+header:not(.resource-header) .header-info strong{font-size:clamp(19px,min(3.2vw,5.7vh),78px)}
+/* Flight identity is on a single white band, as on conventional terminal boards. */
+.hero{padding:0;gap:0}
+.brand{height:15vh;background:#fff;color:#10243a;border:0;padding:1vh 3vw}
+.brand .flight-identity{gap:2.3vw}
+.brand .flight-identity>img,.brand .flight-identity>.air{width:18vw;height:100%;max-height:12.5vh;padding:.65vh 1vw}
+.brand .flight-identity>.air{color:#10243a;font-size:clamp(24px,4.5vw,95px)}
+.brand .flight-number{font-size:clamp(30px,min(6vw,9.5vh),125px);color:#0d2038}
+.brand .identity-detail>span{font-size:clamp(14px,min(2.45vw,4.3vh),58px);color:#142942;font-weight:700}
+.brand .identity-detail .operated,.brand .identity-detail .legacy-codeshare{color:#536575}
+.hero-feature{padding:2.8vh 3vw;gap:3vw;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);background:var(--bg);border:0}
+.destination h1{font-size:clamp(24px,min(8.9vw,14.4vh),184px);letter-spacing:-.04em;font-weight:700;line-height:1.04}
+.destination .city-code{font-size:clamp(15px,min(2.45vw,4.2vh),55px);letter-spacing:.02em;color:#d0dce8;font-weight:500}
+.departure-time{padding-left:3vw;border-inline-start:1px solid var(--line);gap:1vh}
+.departure-time>small{font-size:clamp(13px,min(1.7vw,3vh),39px);color:#c3d0df}
+.departure-time .time{font-size:clamp(26px,min(7.5vw,13vh),165px);font-weight:700}
+.gate-status{background:#1d3955;border:0;padding:1.6vh 3vw;min-height:11vh}
+.gate-status:has(.boarding,.active,.arrived){background:#087048}
+.gate-status:has(.cancelled,.diverted){background:#b52532}
+.gate-status:has(.delayed,.final_call,.paused){background:#ffcf24;color:#142231}
+.gate-status:has(.soon,.gate_open,.check_open){background:#205f99}
+.gate-status .status{color:inherit;font-size:clamp(21px,min(4.9vw,8vh),110px);font-weight:700}
+.gate-status .status em{color:inherit}
+.gate-status:has(.delayed,.final_call,.paused) .boarding-time,.gate-status:has(.delayed,.final_call,.paused) .boarding-time b{color:#142231}
+.boarding-time{color:inherit}
+.boarding-time b{color:inherit}
+.groups{gap:0;padding:0 3vw;background:#142b44}
+.groups div{border:0;border-bottom:1px solid var(--line);border-inline-start:1px solid var(--line);background:transparent;padding:1.3vh 1.8vw;color:#e3edf6}
+.groups div:first-child{border-inline-start:0;padding-left:0}
+.groups .active{color:#73e0ae;background:#12372f}
+.groups .done{color:#acbdce}.groups .waiting{color:#fff}
+.groups small{color:#c3d0df}
+.hint{padding:0 3vw;background:#102840;color:#f1f5fa;line-height:1.3}
+.hint:not(:empty){padding-block:1.1vh}
+.next{margin:0;padding:.9vh 3vw;background:#0d223a;border-top:1px solid var(--line)}
+/* Public flight listings: use the screen area, not nested UI widgets. */
+.list{margin:0;border:0;background:#0a1c30}
+.list section{grid-template-rows:.65fr repeat(7,minmax(0,1fr))}
+.row{padding:.45vh 3vw;border-color:#263e55;background:#0e2741;font-weight:500}
+.row:not(.heading):nth-child(odd){background:#142f4b}
+.black .row:not(.heading){background:#17202a}.black .row:not(.heading):nth-child(odd){background:#222d38}
+.heading{background:#dce5ed;color:#14263c;border-bottom:0;font-weight:700}
+.black .heading{background:#d8e0e7;color:#15232f}
+.row>b{color:#fff}
+.flight-identity>img,.flight-identity>.air{padding:.12em}
+.flight-number{letter-spacing:0}
+.row .status{font-weight:700}
+.split .row{padding-inline:1vw}
+.split section+section{border-inline-start:2px solid #73869b}
+.mode-claim .row>b{color:#fff}
+/* Check-in sign: clean white carrier/service field, dark flight strip. */
+.counter-board{padding:0;gap:0;--service:#0e2948}
+.counter-brand,.black .counter-brand{padding:3vh 3vw;background:#fff;border:0;gap:4vw;color:#152c43;grid-template-columns:minmax(0,1fr) minmax(0,1.45fr)}
+.counter-logo{background:#fff;height:clamp(60px,37vh,440px)}
+.counter-logo img,.counter-logo>.air{padding:0}
+.counter-service{gap:1.4vh;border-left:2px solid #c7d2dc;padding-left:3vw}
+.counter-brand:has(>div:only-child) .counter-service{border:0;padding:0}
+.counter-airline{color:#263a4d;font-weight:500}
+.counter-service h1{color:#0d2340;font-size:clamp(24px,min(7.1vw,12vh),155px);font-weight:700;letter-spacing:-.032em;line-height:1.1}
+.counter-state{border:0;background:none;padding:0;font-weight:700;gap:0}
+.counter-state i{display:none}
+.counter-state.state-open{color:#10613e}
+.counter-state.state-paused{color:#996100}
+.counter-state.state-preparing{color:#1b589b}
+.counter-state.state-closed{color:#536270}
+.counter-flight-panel{padding:0 3vw;background:#102c4a;border:0;border-top:4px solid #123965}
+.counter-flight{padding:.6vh 0;border-bottom:1px solid #516a81}
+.counter-board.has-flights .counter-logo{height:24vh}
+.counter-board.has-flights:has(.counter-flight:nth-child(3)) .counter-logo{height:15vh}
+.counter-board.has-flights:has(.counter-flight:nth-child(3)) .counter-brand{padding-block:1.5vh}
+.counter-board.has-flights:has(.counter-flight:nth-child(3)) .counter-service{gap:.65vh}
+.announcement-shell{padding:0}
+.announcement-card,.with-poster .announcement-card{background:var(--bg);border:0;padding:3vh 4vw;gap:3vh}
+.announcement-top h2{color:#fff;font-weight:700;font-size:clamp(18px,min(3.1vw,5.2vh),70px)}
+.announcement-copy{font-weight:500;line-height:1.25;color:#eff4f9;text-wrap:wrap}
+.urgent .announcement-card{border:0;border-top:8px solid #ffcf24}
+.priority-marker{padding:.3em .65em;color:#172131;background:#ffcf24}
+.announcement-pages{letter-spacing:0}
+.notice-slide{margin:0;border:0;background:var(--bg)}
+.standby{gap:1.5vh}
+.standby h1{font-weight:500;color:#e1e9f1}
+.standby small{letter-spacing:0}
+footer{background:#113764;border-top:0;padding:.65vh 3vw}
+.black footer{background:#202b38}
+footer.alert{background:#ffcf24;color:#101a24}
+.ticker-lane{font-weight:500}
+.tall header{gap:2.5vw;padding-right:4vw}
+.tall header:not(.resource-header) .place-code{max-width:25vw;padding-left:4vw}
+.tall header:not(.resource-header) .place-code b{font-size:clamp(14px,4.2vw,55px)}
+.tall header:not(.resource-header) .header-info strong{font-size:clamp(14px,4.5vw,62px)}
+.tall .hero{padding:0;gap:0}
+.tall .brand{height:12vh;padding:1vh 4vw}
+.tall .brand .flight-identity>img,.tall .brand .flight-identity>.air{width:32vw;height:8vh}
+.tall .brand .flight-number{font-size:clamp(22px,6.6vw,86px)}
+.tall .hero-feature{padding:2vh 4vw;grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto;gap:1.5vh}
+.tall .destination h1{font-size:clamp(26px,11vw,150px)}
+.tall .departure-time{padding:1.4vh 0 0;border-inline-start:0;align-items:flex-start;text-align:left}
+.tall .departure-time>small{text-align:left}
+.tall .departure-time .time{font-size:clamp(26px,10.5vw,122px)}
+.tall .gate-status{padding:1.4vh 4vw}
+.tall .groups{gap:0;padding-inline:4vw}
+.tall .groups div{padding:1vh 2vw;border-inline-start:0;border-bottom:1px solid var(--line)}
+.tall .hint,.tall .next{padding-inline:4vw}
+.tall .list{margin:0}
+.tall .row{padding-inline:2vw}
+.tall .counter-board{padding:0;gap:0}
+.tall .counter-brand{padding:2vh 4vw;grid-template-columns:1fr;gap:2vh;align-content:center}
+.tall .counter-logo{height:24vh;max-height:24vh}
+.tall .counter-service{border-left:0;padding:1.2vh 0 0;border-top:1px solid #c7d2dc}
+.tall .counter-brand:has(>div:only-child) .counter-service{border:0}
+.tall .counter-service h1{font-size:clamp(27px,10vw,128px)}
+.tall .counter-board.has-flights .counter-logo{height:15vh}
+.tall .counter-board.has-flights:has(.counter-flight:nth-child(3)) .counter-logo{height:10vh}
+.tall .counter-board.has-flights:has(.counter-flight:nth-child(3)) .counter-brand{gap:1vh}
+.tall .counter-board.has-flights:has(.counter-flight:nth-child(3)) .counter-service{padding-top:.6vh}
+.tall .counter-flight-panel{padding:0 4vw}
+.tall .announcement-card{padding:3vh 4vw}
+.tall .announcement-top h2{font-size:clamp(16px,5.5vw,68px)}
+@media(max-height:430px) and (orientation:landscape){
+ .hero-feature{padding-block:1.3vh}
+ .gate-status{padding-block:.8vh}
+ .counter-brand,.counter-board.has-flights:has(.counter-flight:nth-child(3)) .counter-brand{padding-block:1vh}
+ .counter-service{gap:.6vh}
+ .counter-board.has-flights:has(.counter-flight:nth-child(3)) .counter-logo{height:12vh}
+}
+
+.brand .identity-detail:not(:has(.operated,.legacy-codeshare))>span{grid-row:1/3}
+.tall .brand .identity-detail:not(:has(.operated,.legacy-codeshare))>span{grid-row:2}
+.groups div:first-child{padding-left:1.8vw}.tall .groups div:first-child{padding-left:2vw}
+
+/* V6.1.6 — terminal wayfinding palette. Neutral signage, restrained state color.
+   Both themes share the same readable foreground and status semantics. */
+#board{
+ --bg:#142332;--panel:#1b2c3c;--panel2:#223444;--line:#3a4b59;
+ --muted:#c0ccd4;--accent:#eef1f3;--mark:#f4d276;--mark-ink:#18222c;
+ --header:#23394b;--footer:#23394b;--stripe:#1b2c3c;--stripe-alt:#202f3e;
+ --board-head:#344858;--board-head-ink:#fff;
+ --ok:#89dbc0;--info:#b0d7ef;--warn:#f4d276;--danger:#ffadb0;--dim:#bfc9d0;
+}
+#board.black{
+ --bg:#161b20;--panel:#20262c;--panel2:#292f35;--line:#434b53;
+ --muted:#c6ced5;--accent:#eef1f3;--mark:#f4d276;--mark-ink:#18222c;
+ --header:#252d35;--footer:#252d35;--stripe:#20262c;--stripe-alt:#272e35;
+ --board-head:#343d47;--board-head-ink:#fff;
+}
+body{background:#142332;color:#f4f6f7}
+#board header,#board.black header{background:var(--header);border-bottom:1px solid var(--line)}
+#board .place-code{background:#f4d276;color:#18222c}
+#board header:not(.resource-header) .place-code{background:transparent;color:#fff}
+#board header:not(.resource-header) .header-info{border-color:var(--line)}
+#board .header-info span{color:var(--muted)}
+#board .brand{background:var(--panel);border-bottom:1px solid var(--line);color:#f4f6f7}
+#board .brand .flight-identity>img,#board .brand .flight-identity>.air{background:#fff;padding:.8vh 1vw}
+#board .brand .flight-number,#board .brand .identity-detail>span{color:#f4f6f7}
+#board .brand .identity-detail .operated,#board .brand .identity-detail .legacy-codeshare{color:var(--muted)}
+#board .hero-feature{background:var(--bg)}
+#board .destination .city-code,#board .departure-time>small{color:var(--muted)}
+#board .gate-status{background:var(--panel2);border-top:1px solid var(--line);border-bottom:1px solid var(--line);border-inline-start:.55vw solid var(--muted);color:#f4f6f7}
+#board .gate-status:has(.boarding,.active,.arrived){border-inline-start-color:var(--ok)}
+#board .gate-status:has(.cancelled,.diverted){border-inline-start-color:var(--danger)}
+#board .gate-status:has(.delayed,.final_call,.paused){border-inline-start-color:var(--warn)}
+#board .gate-status:has(.soon,.gate_open,.check_open){border-inline-start-color:var(--info)}
+#board .gate-status .status{color:#f4f6f7}
+#board .gate-status .status em{color:var(--warn)}
+#board .gate-status .boarding-time,#board .gate-status .boarding-time b{color:#f4f6f7}
+#board .boarding,#board .active,#board .arrived,#board .baggage{color:var(--ok)}
+#board .soon,#board .gate_open,#board .check_open,#board .en_route{color:var(--info)}
+#board .cancelled,#board .diverted{color:var(--danger)}
+#board .delayed,#board .final_call,#board .paused{color:var(--warn)}
+#board .closed,#board .departed,#board .done{color:var(--dim)}
+#board .groups,#board .hint,#board .next{background:var(--panel);color:#f4f6f7}
+#board .groups .active{background:var(--panel2);box-shadow:inset 0 -3px 0 var(--ok)}
+#board .groups small,#board .standby small{color:var(--muted)}
+#board .list{background:var(--bg)}
+#board .row:not(.heading){background:var(--stripe);border-color:var(--line)}
+#board .row:not(.heading):nth-child(odd){background:var(--stripe-alt)}
+#board .heading{background:var(--board-head);color:var(--board-head-ink);border-bottom:1px solid var(--line)}
+#board .terminal-list .row{grid-template-columns:minmax(0,.82fr) minmax(0,1.4fr) minmax(0,1.75fr) minmax(0,.6fr) minmax(0,.62fr) minmax(0,1.15fr);gap:1.2vw}
+#board .terminal-list .flight-terminal{color:var(--accent);font-weight:600}
+#board .split section+section{border-color:var(--line)}
+#board .row .time-delayed small,#board .time-delayed small{color:var(--warn)}
+#board .time-cancelled s{color:var(--danger)}
+#board .counter-brand{background:var(--bg);color:#f4f6f7;border:0}
+#board .counter-logo{background:#fff;height:clamp(60px,31vh,400px)}
+#board .counter-logo img,#board .counter-logo>.air{padding:clamp(6px,1.2vw,26px)}
+#board .counter-service{border-color:var(--line)}
+#board .counter-airline{color:var(--muted)}
+#board .counter-service h1{color:#f4f6f7}
+#board .counter-state.state-open{color:var(--ok)}
+#board .counter-state.state-paused{color:var(--warn)}
+#board .counter-state.state-preparing{color:var(--info)}
+#board .counter-state.state-closed{color:var(--dim)}
+#board .counter-state i{display:block;width:.45em;height:.45em;margin-inline-end:.5em}
+#board .counter-flight-panel{background:var(--panel);border-top:1px solid var(--line)}
+#board .counter-flight{border-color:var(--line)}
+#board .counter-board.has-flights .counter-logo{height:24vh}
+#board .counter-board.has-flights:has(.counter-flight:nth-child(3)) .counter-logo{height:15vh}
+#board .announcement-card,#board .with-poster .announcement-card,#board .notice-slide{background:var(--bg)}
+#board .announcement-top h2{color:var(--muted)}
+#board .announcement-copy{color:#f4f6f7}
+#board .urgent .announcement-card{border-top:6px solid var(--warn)}
+#board .priority-marker{background:var(--warn);color:var(--mark-ink)}
+#board footer,#board.black footer{background:var(--footer);border-top:1px solid var(--line)}
+#board footer.alert{background:var(--warn);color:var(--mark-ink)}
+#board .counter-state,.gate-status .status{overflow-wrap:anywhere}
+#board.tall .terminal-list .row{grid-template-columns:minmax(0,.95fr) minmax(0,1.2fr) minmax(0,1.55fr) minmax(0,.58fr) minmax(0,.55fr) minmax(0,1.05fr);gap:.65vw;padding-inline:1.6vw}
+#board.tall .counter-logo{height:24vh}
+#board.tall .counter-board.has-flights .counter-logo{height:15vh}
+#board.tall .counter-board.has-flights:has(.counter-flight:nth-child(3)) .counter-logo{height:10vh}
+@media(max-height:430px) and (orientation:landscape){
+ #board .counter-board.has-flights:has(.counter-flight:nth-child(3)) .counter-logo{height:12vh}
+}
+
+#board .gate-status .status:is(.boarding,.active,.arrived){color:var(--ok)}
+#board .gate-status .status:is(.cancelled,.diverted){color:var(--danger)}
+#board .gate-status .status:is(.delayed,.final_call,.paused){color:var(--warn)}
+#board .gate-status .status:is(.soon,.gate_open,.check_open){color:var(--info)}
+
+/* V6.1.7 · terminal signage system: a strong navy identification band,
+   neutral surfaces, blue information panels and meaningful status colors. */
+#board{
+ --bg:#14283a;--header:#10273d;--panel:#1b344a;--panel2:#22415a;
+ --line:#426078;--footer:#10273d;--stripe:#1a3348;--stripe-alt:#203b50;
+ --board-head:#315b7e;--muted:#c7d7e3;--ok:#a5edd2;--warn:#ffdc84;
+}
+#board.black{
+ --bg:#171e26;--header:#111b26;--panel:#232d38;--panel2:#304354;
+ --line:#4a5e70;--footer:#111b26;--stripe:#232d38;--stripe-alt:#293745;--board-head:#344c61;
+}
+#board header{border-bottom:2px solid #6a9bc0}
+#board header:not(.resource-header) .place-code{border-inline-end:0}
+#board .brand{background:var(--panel)}
+#board .heading{font-weight:700;letter-spacing:.025em}
+#board .counter-flight-panel{border-top:3px solid #6a9bc0}
+#board .counter-service h1{letter-spacing:-.025em}
+#board .announcement-card{border-top:4px solid #6a9bc0}
+#board .announcement-card:has(.priority-marker){border-top-color:var(--warn)}
+#board footer{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.3vh 1.4vw}
+#board footer[hidden]{display:none}
+#board footer [data-passenger-lanes]{grid-column:1/-1;min-width:0;overflow:hidden;background:var(--panel);color:#fff;border-inline-start:4px solid #8cc6f1;padding-inline:1vw}
+#board footer [data-passenger-lanes]:empty{display:none}
+#board footer [data-notice-lanes]{grid-column:1;min-width:0}
+#board footer [data-board-stamp]{grid-column:2}
+#board footer .passenger-ticker{height:5vh;font-size:clamp(12px,min(2vw,3.8vh),44px);font-weight:600}
+#board.tall footer .passenger-ticker{font-size:clamp(12px,4vw,36px);height:4vh}
+#board footer:has([data-notice-lanes]:empty) [data-board-stamp]{grid-column:1/-1}
+#board .boarding-workspace{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);gap:1px;background:var(--line)}
+#board .boarding-flight{display:flex;flex-direction:column;min-width:0;min-height:0;background:var(--bg)}
+#board .boarding-flight .hero-feature{padding:2vh 2.8vw;grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto;gap:1.6vh;align-items:start}
+#board .boarding-flight .destination h1{font-size:clamp(22px,min(5.5vw,9vh),120px);line-height:1.08;overflow-wrap:anywhere}
+#board .boarding-flight .departure-time{padding:1.1vh 0 0;border:0;border-top:1px solid var(--line);align-items:flex-start;text-align:left}
+#board .boarding-flight .departure-time .time{font-size:clamp(24px,min(6vw,9.5vh),112px)}
+#board .boarding-flight .gate-status{display:grid;gap:.65vh;padding:1.4vh 2.8vw}
+#board .boarding-flight .gate-status .status{font-size:clamp(17px,min(3.2vw,5.3vh),64px)}
+#board .boarding-flight .boarding-time{font-size:clamp(12px,min(1.7vw,3vh),36px);text-align:left}
+#board .boarding-split{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:1px;min-height:0;min-width:0;background:var(--line)}
+#board .boarding-current,#board .boarding-upcoming{display:flex;flex-direction:column;min-width:0;min-height:0;overflow:hidden;background:#2c4d69;color:#fff}
+#board .boarding-current.is-called{background:#c2f0db;color:#12382d}
+#board .boarding-current h2,#board .boarding-upcoming h2{flex:none;padding:1.65vh 1.6vw;border-bottom:1px solid #ffffff50;font-size:clamp(14px,min(2.1vw,3.6vh),48px);font-weight:700;line-height:1.12;overflow-wrap:anywhere}
+#board .boarding-current.is-called h2{border-color:#12382d35}
+#board .boarding-current-cards{display:grid;grid-auto-rows:minmax(0,1fr);flex:1;min-height:0}
+#board .boarding-group-card{flex:1;min-height:0;min-width:0;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:1vh;padding:1.5vh 1.7vw;overflow:hidden}
+#board .boarding-group-card+.boarding-group-card{border-top:1px solid #12382d35}
+#board .group-index{display:flex;flex-direction:column;gap:.3vh;font-size:clamp(12px,min(1.8vw,3vh),38px);font-weight:600}
+#board .group-index b{font-size:clamp(36px,min(8vw,13vh),165px);font-weight:700;line-height:.98;letter-spacing:-.04em}
+#board .boarding-current-cards:has(.boarding-group-card:nth-child(2)) .group-index b{font-size:clamp(26px,min(5.5vw,8vh),105px)}
+#board .boarding-group-card strong{font-size:clamp(14px,min(2.25vw,4vh),50px);line-height:1.14;overflow-wrap:anywhere;max-width:100%}
+#board .boarding-wait{flex:1;display:grid;align-content:center;padding:2vh 1.7vw;color:inherit;font-size:clamp(15px,min(2vw,3.4vh),42px);overflow-wrap:anywhere}
+#board.tall .boarding-workspace{grid-template-columns:1fr;grid-template-rows:minmax(0,.83fr) minmax(0,1.17fr)}
+#board.tall .boarding-flight .hero-feature{grid-template-columns:minmax(0,1fr) minmax(0,.55fr);grid-template-rows:minmax(0,1fr);align-items:center;gap:2vw;padding:1vh 3vw}
+#board.tall .boarding-flight .destination h1{font-size:clamp(19px,6.6vw,90px)}
+#board.tall .boarding-flight .departure-time{padding:0 0 0 2vw;border:0;border-inline-start:1px solid var(--line)}
+#board.tall .boarding-flight .departure-time .time{font-size:clamp(18px,6vw,88px)}
+#board.tall .boarding-flight .gate-status{display:flex;justify-content:space-between;padding:1vh 3vw}
+#board.tall .boarding-group-card,#board.tall .boarding-current h2,#board.tall .boarding-upcoming h2{padding-inline:3vw}
+#board.tall .boarding-group-card strong{font-size:clamp(14px,4.2vw,55px)}
+#board.tall .group-index b{font-size:clamp(30px,min(16vw,9vh),120px)}
+#board.tall .boarding-current-cards:has(.boarding-group-card:nth-child(2)) .group-index b{font-size:clamp(22px,min(9vw,5vh),70px)}
+#board.tall .boarding-current h2,#board.tall .boarding-upcoming h2{font-size:clamp(14px,4vw,50px)}
+@media(max-height:430px) and (orientation:landscape){
+ #board .boarding-current h2,#board .boarding-upcoming h2{padding-block:.8vh}
+ #board .boarding-group-card{gap:.4vh;padding-block:.7vh}
+ #board .boarding-flight .gate-status{padding-block:.7vh}
+}
+/* Keep the flight half legible even with long destination names and 3 ticker rows. */
+#board .boarding-flight .hero-feature{align-items:stretch}
+#board .boarding-flight .destination{height:auto;max-height:none;align-self:stretch;overflow:hidden}
+#board .boarding-flight .destination h1{font-size:clamp(20px,min(4.5vw,7.8vh),98px)}
+#board .boarding-flight .gate-status{grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:1.2vw;min-height:0}
+#board .boarding-flight .gate-status .status{width:100%;max-width:none;overflow-wrap:normal;word-break:normal;font-size:clamp(14px,min(2.5vw,4.5vh),54px)}
+#board .boarding-flight .boarding-time{text-align:right}
+#board .boarding-flight .boarding-time b{font-size:1.25em}
+#board.tall .brand .flight-identity{flex-wrap:nowrap}
+#board.tall .brand .identity-detail{flex-basis:0;min-width:0}
+#board.tall .brand .flight-identity>img,#board.tall .brand .flight-identity>.air{width:29vw;height:8vh}
+#board.tall .boarding-flight .destination h1{font-size:clamp(19px,6.6vw,90px)}
+#board.tall .boarding-flight .gate-status .status{font-size:clamp(14px,4.1vw,54px)}
+#board.tall .boarding-flight .hero-feature{align-items:stretch}
+#board.tall .boarding-flight .departure-time{justify-content:center}
+
+/* Announcement fit uses the same content area for measuring and displaying. */
+#board .announcement-card{padding:2vh 4vw;gap:1.55vh}
+#board .announcement-copy{width:100%;max-width:100%;flex:none;line-height:1.22}
+#board .announcement-top{max-height:none;overflow:visible;flex:none;max-width:100%}
+#board .announcement-top h2{max-height:none;overflow:visible;font-size:clamp(15px,min(2.4vw,4vh),56px);line-height:1.12}
+#board.tall .announcement-top h2{font-size:clamp(15px,4.6vw,50px)}
+#board .announcement-pages{flex:none}
+#board .announcement-probe-shell{position:fixed;inset:0 auto auto 0;width:100vw;visibility:hidden;pointer-events:none;z-index:-1;display:grid;grid-template-rows:minmax(0,1fr)}
+#board .announcement-shell{grid-template-rows:minmax(0,1fr)}
+/* Multi-category boarding group: reserve space for the group identifier and let types fill the rest. */
+#board .structured-group{gap:.65vh;justify-content:flex-start}
+#board .structured-group .group-index{flex-direction:row;align-items:baseline;gap:.45em;flex:none}
+#board .structured-group .group-index b{font-size:clamp(24px,min(4.5vw,7.5vh),90px)}
+#board .boarding-types{flex:1;min-height:0;width:100%;padding:0 0 0 1.15em;margin:0;overflow:hidden;font-size:clamp(13px,min(1.7vw,3.2vh),39px);font-weight:600;line-height:1.18;overflow-wrap:anywhere;list-style-type:disc}
+#board .boarding-types li+li{margin-top:.28em}
+#board .boarding-type-pages{color:inherit;font-size:clamp(9px,min(1vw,1.5vh),18px);flex:none;min-height:1.1em;margin:0;line-height:1.1;align-self:flex-end}
+#board.tall .boarding-types{font-size:clamp(13px,3.8vw,42px)}
+#board .groups-structured{height:22vh;min-height:0;grid-auto-rows:minmax(0,1fr)}
+#board.tall .groups-structured{height:28vh}
+#board .groups-structured>div{display:flex;flex-direction:column;min-height:0;overflow:hidden;padding:.6vh 1vw;gap:.35vh}
+#board .groups-structured .structured-number{flex:none;font-size:clamp(12px,min(1.55vw,2.4vh),31px)}
+#board .groups-structured>div>small:last-child{flex:none;margin:0}
+#board.tall .groups-structured>div>small:last-child{font-size:clamp(10px,2.8vw,25px)}
+@media(max-height:500px){#board .structured-group .group-index b{font-size:clamp(18px,4.5vh,32px)}#board .boarding-type-pages{font-size:9px}#board .groups-structured{height:28vh}}
+
+/* A service mark belongs to the group header, not to each passenger category.
+   No artificial white tile or padding: the visible artwork gets the space. */
+#board .boarding-group-heading{display:flex;width:100%;min-width:0;flex:none;align-items:center;justify-content:space-between;gap:clamp(4px,.9vw,20px)}
+#board .boarding-group-heading .group-index{min-width:0;overflow-wrap:anywhere;flex:0 1 auto}
+#board .boarding-group-marks{--mark-height:var(--split-service-mark-height,clamp(28px,min(7.5vw,10vh),140px));display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);min-width:0;flex:1;max-width:56%;gap:clamp(3px,.45vw,12px);align-items:center}
+#board .boarding-group-marks .service-mark{display:block;width:100%;height:var(--mark-height);min-width:0;object-fit:contain;object-position:center;background:transparent;padding:0;border:0}
+#board.tall .boarding-group-marks{--mark-height:var(--split-service-mark-height,clamp(22px,min(14vw,6.8vh),110px));max-width:52%}
+#board .groups-structured .boarding-group-heading .structured-number{flex:0 1 auto;min-width:0}
+#board .groups-structured .boarding-group-marks{--mark-height:clamp(20px,min(5.5vw,5.2vh),75px);max-width:48%}
+#board.tall .groups-structured .boarding-group-marks{--mark-height:clamp(18px,min(12vw,4vh),60px)}
+#board .boarding-types li>span{min-width:0;overflow-wrap:anywhere}
+/* Check-in keeps the separate airline tile, using the same trimmed artwork. */
+#board .counter-logo.has-service-mark{display:grid;grid-template-rows:minmax(0,1.35fr) minmax(0,.65fr);gap:0;padding:0;overflow:hidden}
+#board .counter-logo.has-service-mark>img,#board .counter-logo.has-service-mark>.air,#board .counter-logo .counter-secondary-mark img{position:static;inset:auto;width:100%;height:100%;min-height:0;object-fit:contain;padding:clamp(3px,.55vw,12px);box-sizing:border-box}
+#board .counter-secondary-mark{min-height:0;min-width:0;border-top:1px solid #d6e0e8;background:#fff}
+
+#board.mode-gate .next{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;gap:2vw;align-items:center;margin:0;padding:0 3vw;flex:0 0 9vh;max-height:none;font-size:min(2.42vw,4.35vh);font-weight:700;line-height:1.08;font-variant-numeric:tabular-nums}
+#board .next>small{font-size:.75em;color:var(--accent);border-right:1px solid var(--line);padding-right:2vw}
+#board .following-city{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#board .following-clock{display:flex;align-items:center;gap:1vw;white-space:nowrap;font-size:.7em}
+#board .following-clock .time{display:flex;align-items:center;gap:1vw;font-size:1.43em}
+#board .following-clock .time small{font-size:.82em}
+#board.tall.mode-gate .next{grid-template-columns:auto 1fr;grid-template-rows:1fr 1fr;gap:0 3vw;font-size:4.7vw;flex-basis:10vh;padding:0 4vw}
+#board.tall .next>small{border:0}
+#board.tall .next>b{grid-row:2}
+#board.tall .following-city{grid-area:2/2;text-align:right}
+#board.tall .following-clock{grid-area:1/2;justify-content:end;font-size:.57em}
+#board .following-clock .time{flex-direction:row;line-height:1.08}#board .following-clock .time small{margin:0}
+.airport-mark{max-width:8vw;max-height:7vh;object-fit:contain;margin-right:.65vw}.header-info span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.board-header .header-info{flex:1}
+.place-code:has(.airport-mark){display:flex;align-items:center;justify-content:center}.board-header .header-info span{max-width:100%}
+
+/* Keep airport identity together without changing gate and counter labels. */
+#board header:not(.resource-header) .place-code {
+ display:flex;align-items:center;gap:1vw;flex:none;width:max-content;max-width:none;padding-inline:var(--pad,3vw) 0;
+}
+#board header:not(.resource-header) .place-code b {
+ flex:none;white-space:nowrap;overflow-wrap:normal;word-break:normal;max-width:none;
+}
+#board header:not(.resource-header) .airport-mark {
+ flex:none;width:7vw;height:min(7vh,4.2vw);margin:0;box-sizing:border-box;
+ object-fit:contain;background:white;padding:.35vw;border-radius:.35vw;
+}
+#board header:not(.resource-header) .header-info {min-width:0}
+
+/* Gate, check-in and claim: reserve the logo slot before fitting the label. */
+#board .resource-header .place-code {
+ display:flex;align-items:center;justify-content:center;flex:none;width:max-content;
+ padding-inline:1.55vw;gap:1vw;
+}
+#board .resource-header .airport-mark {
+ flex:none;width:7vw;height:min(7vh,4.6vw);margin:0;object-fit:contain;
+}
+#board .resource-header .place-code b {
+ min-width:0;white-space:nowrap;overflow-wrap:normal;word-break:normal;
+}
+#board .resource-header .header-info {min-width:0}

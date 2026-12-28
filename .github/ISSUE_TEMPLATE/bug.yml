@@ -1,0 +1,39 @@
+name: Bug report · 问题反馈
+description: Report a reproducible problem with simulated data · 使用模拟数据报告可复现的问题
+title: '[bug] '
+body:
+- type: markdown
+  attributes:
+    value: Use simulated data. Omit credentials, usernames, pairing codes and real
+      airport data. Never attach backups, logs or configuration files. Report sensitive
+      issues privately via SECURITY.md. 请使用模拟数据，删除凭据、用户名、配对码和真实机场数据。请勿上传备份、日志或配置文件。敏感问题请按
+      SECURITY.md 私下报告。
+- type: textarea
+  attributes:
+    label: Build, PHP, database and browser versions · 程序、PHP、数据库与浏览器版本
+  validations:
+    required: true
+- type: dropdown
+  attributes:
+    label: Installation · 安装方式
+    options:
+    - Shared, fresh · 共享主机全新安装
+    - Shared, upgrade · 共享主机升级
+    - Standard, fresh · 标准全新安装
+    - Standard, upgrade · 标准升级
+    - Other or unknown · 其他或不确定
+  validations:
+    required: true
+- type: textarea
+  attributes:
+    label: Steps using simulated data · 使用模拟数据的复现步骤
+  validations:
+    required: true
+- type: textarea
+  attributes:
+    label: Expected and actual result · 预期与实际结果
+  validations:
+    required: true
+- type: input
+  attributes:
+    label: Diagnostic reference only (optional) · 仅填诊断编号（选填）

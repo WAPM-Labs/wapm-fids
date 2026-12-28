@@ -1,0 +1,24 @@
+name: FIDS safety checks
+on:
+  workflow_call:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  scan:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - run: |
+          set -eu
+          if git grep -IlE -- '-----BEGIN ([A-Z0-9 ]+ )?PRIVATE KEY-----|github_pat_[[:alnum:]_]{60,}|gh[pousr]_[[:alnum:]]{36,}|AKIA[A-Z0-9]{16}' ; then
+            echo "Potential secret in tracked files"
+            exit 1
+          else
+            test "$?" = 1
+          fi
+          python3 tools/release.py
