@@ -9,7 +9,7 @@
   <img src="docs/brand/php.svg" alt="PHP 8.2+"/>
   <a href="https://github.com/WAPM-Labs/wapm-fids/actions/workflows/verify.yml"><img src="docs/brand/checks.svg" alt="CI runs"/></a>
 </p>
-<p align="center"><a href="README.md">English</a> · <a href="README.zh-CN.md">简体中文</a> · <a href="https://github.com/WAPM-Labs/wapm-fids/releases">Releases</a> · <a href="https://github.com/WAPM-Labs/wapm-fids/issues/new/choose">Issues</a></p>
+<p align="center"><a href="README.md">English</a> · <a href="README.zh-CN.md">简体中文</a> · <a href="https://github.com/WAPM-Labs/wapm-fids/releases">Releases</a> · <a href="https://github.com/WAPM-Labs/wapm-fids/issues/new/choose">Issues</a> · <a href="https://github.com/WAPM-Labs/wapm-fids/discussions">Discussions</a> · <a href="ROADMAP.md">Roadmap</a> · <a href="CODE_OF_CONDUCT.md">Community guidelines</a></p>
 
 **Start boarding flight WP218 and watch the status change at gate A12.** WAPM FIDS is a self-hosted flight information display system with English, Chinese and Italian interfaces. Use simulated data on a separate test site, isolated from live operations.
 
