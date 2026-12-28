@@ -58,7 +58,7 @@
 
 ## 发布前
 
-检查公开目录、日志和备份，保留 public/assets/QR-LICENSE.txt 和 public/assets/OFL-Manrope.txt。代码来源核对及完整安全审查尚未完成。不要公开配置、数据库导出、安装码、设备凭证或真实机场数据。
+检查公开目录、日志和备份，保留 public/assets/QR-LICENSE.txt 和 public/assets/OFL-Manrope.txt。二维码脚本与字体的核验记录见[第三方声明](THIRD_PARTY_NOTICES.md)。完整安全审查尚未完成。不要公开配置、数据库导出、安装码、设备凭证或真实机场数据。
 
 ## 维护者资源
 
