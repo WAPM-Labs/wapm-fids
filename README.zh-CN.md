@@ -9,7 +9,7 @@
   <img src="docs/brand/php.svg" alt="PHP 8.2+"/>
   <a href="https://github.com/WAPM-Labs/wapm-fids/actions/workflows/verify.yml"><img src="docs/brand/checks.svg" alt="CI runs"/></a>
 </p>
-<p align="center"><a href="README.md">English</a> · <a href="README.zh-CN.md">简体中文</a> · <a href="https://github.com/WAPM-Labs/wapm-fids/releases">Releases</a> · <a href="https://github.com/WAPM-Labs/wapm-fids/issues/new/choose">Issues</a></p>
+<p align="center"><a href="README.md">English</a> · <a href="README.zh-CN.md">简体中文</a> · <a href="https://github.com/WAPM-Labs/wapm-fids/releases">Releases</a> · <a href="https://github.com/WAPM-Labs/wapm-fids/issues/new/choose">Issues</a> · <a href="https://github.com/WAPM-Labs/wapm-fids/discussions">讨论区</a> · <a href="ROADMAP.md">路线图</a> · <a href="CODE_OF_CONDUCT.md">社区行为准则</a></p>
 
 **在后台为模拟航班 WP218 开放登机，查看 A12 登机口屏上的状态变化。** WAPM FIDS 是一套自托管航显系统，支持中文、英语和意大利语。请在独立测试站使用模拟数据，与真实运行系统隔离。
 
